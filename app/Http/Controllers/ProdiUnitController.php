@@ -46,11 +46,24 @@ class ProdiUnitController extends Controller
     }
 
     // Hapus Prodi/Unit
+
     public function destroy($id)
     {
         $prodi = ProdiUnit::findOrFail($id);
+
+        if ($prodi->users()->exists()) {
+            return back()->with(
+                'error',
+                'Program Studi/Unit tidak dapat dihapus karena masih digunakan oleh pengguna.'
+            );
+        }
+
         $prodi->delete();
 
-        return back()->with('success', 'Program Studi/Unit berhasil dihapus!');
+        return back()->with(
+            'success',
+            'Program Studi/Unit berhasil dihapus!'
+        );
     }
+
 }

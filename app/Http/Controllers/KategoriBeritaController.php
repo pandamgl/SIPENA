@@ -46,11 +46,24 @@ class KategoriBeritaController extends Controller
     }
 
     // Hapus Kategori
+
     public function destroy($id)
     {
         $kategori = KategoriBerita::findOrFail($id);
+
+        if ($kategori->pengajuanBerita()->exists()) {
+            return back()->with(
+                'error',
+                'Kategori tidak dapat dihapus karena masih digunakan dalam pengajuan berita.'
+            );
+        }
+
         $kategori->delete();
 
-        return back()->with('success', 'Kategori berita berhasil dihapus!');
+        return back()->with(
+            'success',
+            'Kategori berita berhasil dihapus!'
+        );
     }
+
 }

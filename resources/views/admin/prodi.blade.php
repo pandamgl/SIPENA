@@ -126,6 +126,7 @@
             cursor: pointer;
             font-size: 18px;
         }
+
         .logout-btn {
             background: none;
             border: none;
@@ -259,7 +260,8 @@
             align-items: center;
         }
 
-        .action-icons i, .action-icons button {
+        .action-icons i,
+        .action-icons button {
             color: #333;
             font-size: 16px;
             cursor: pointer;
@@ -268,7 +270,8 @@
             transition: color 0.3s;
         }
 
-        .action-icons i:hover, .action-icons button:hover {
+        .action-icons i:hover,
+        .action-icons button:hover {
             color: #e51b24;
         }
 
@@ -363,6 +366,27 @@
         .btn-simpan:hover {
             background-color: #d9363e;
         }
+
+        .alert-success,
+        .alert-error {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
     </style>
 </head>
 
@@ -426,6 +450,29 @@
 
         <!-- Area Tabel Putih -->
         <div class="table-panel">
+
+            @if (session('success'))
+                <div class="alert-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert-error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert-error">
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="table-controls">
                 <button class="btn-add" id="btnTambahProdi">
                     <i class="fa-solid fa-plus"></i> Tambah Prodi/Unit Baru
@@ -441,16 +488,19 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($prodi as $p)
+                    @forelse($prodiList as $p)
                         <tr>
                             <td>{{ $p->nama_prodi_unit }}</td>
                             <td>
                                 <div class="action-icons">
                                     <!-- Tombol Edit Prodi/Unit -->
-                                    <i class="fa-solid fa-pen" title="Edit" onclick="openEditModal('{{ $p->id }}', '{{ $p->nama_prodi_unit }}')"></i>
+                                    <i class="fa-solid fa-pen" title="Edit"
+                                        onclick="openEditModal('{{ $p->id }}', '{{ $p->nama_prodi_unit }}')"></i>
 
                                     <!-- Tombol Hapus Prodi/Unit -->
-                                    <form action="{{ route('admin.prodi.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus Program Studi/Unit ini?')" style="display:inline;">
+                                    <form action="{{ route('admin.prodi.destroy', $p->id) }}" method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus Program Studi/Unit ini?')"
+                                        style="display:inline;">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" title="Hapus"><i class="fa-regular fa-trash-can"></i></button>
@@ -513,7 +563,7 @@
 
         function openEditModal(id, namaProdi) {
             modalTitle.textContent = "Edit Program Studi/Unit";
-            formProdi.action = "/admin/prodi-unit/" + id;
+            formProdi.action = "{{ url('/admin/prodi') }}/" + id;
             methodContainer.innerHTML = '<input type="hidden" name="_method" value="PUT">';
             inputProdi.value = namaProdi;
             modal.style.display = "flex";

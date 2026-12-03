@@ -126,6 +126,7 @@
             cursor: pointer;
             font-size: 18px;
         }
+
         .logout-btn {
             background: none;
             border: none;
@@ -259,7 +260,8 @@
             align-items: center;
         }
 
-        .action-icons i, .action-icons button {
+        .action-icons i,
+        .action-icons button {
             color: #333;
             font-size: 16px;
             cursor: pointer;
@@ -268,7 +270,8 @@
             transition: color 0.3s;
         }
 
-        .action-icons i:hover, .action-icons button:hover {
+        .action-icons i:hover,
+        .action-icons button:hover {
             color: #e51b24;
         }
 
@@ -363,6 +366,27 @@
         .btn-simpan:hover {
             background-color: #d9363e;
         }
+
+        .alert-success,
+        .alert-error {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
     </style>
 </head>
 
@@ -426,6 +450,29 @@
 
         <!-- Area Tabel Putih -->
         <div class="table-panel">
+
+            @if (session('success'))
+                <div class="alert-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert-error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert-error">
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="table-controls">
                 <button class="btn-add" id="btnTambahKategori">
                     <i class="fa-solid fa-plus"></i> Tambah Kategori Baru
@@ -441,16 +488,22 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($kategori as $kat)
+                    @forelse($kategoriList as $kat)
                         <tr>
                             <td>{{ $kat->nama_kategori }}</td>
                             <td>
                                 <div class="action-icons">
                                     <!-- Tombol Edit Kategori -->
-                                    <i class="fa-solid fa-pen" title="Edit" onclick="openEditModal('{{ $kat->id }}', '{{ $kat->nama_kategori }}')"></i>
+                                    <i class="fa-solid fa-pen" title="Edit"
+                                        data-url="{{ route('admin.kategori.update', $kat->id) }}"
+                                        data-nama="{{ $kat->nama_kategori }}" onclick="openEditModal(this)">
+                                    </i>
+
 
                                     <!-- Tombol Hapus Kategori -->
-                                    <form action="{{ route('admin.kategori.destroy', $kat->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus kategori ini?')" style="display:inline;">
+                                    <form action="{{ route('admin.kategori.destroy', $kat->id) }}" method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus kategori ini?')"
+                                        style="display:inline;">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" title="Hapus"><i class="fa-regular fa-trash-can"></i></button>
@@ -494,6 +547,7 @@
     </div>
 
     <!-- Script Logika Overlay & Dinamis Edit/Tambah -->
+
     <script>
         const modal = document.getElementById("modalKategori");
         const btnTambah = document.getElementById("btnTambahKategori");
@@ -503,32 +557,38 @@
         const modalTitle = document.getElementById("modalTitle");
         const methodContainer = document.getElementById("methodContainer");
 
+        // Tambah kategori
         btnTambah.onclick = function () {
             modalTitle.textContent = "Tambah Kategori Baru";
             formKategori.action = "{{ route('admin.kategori.store') }}";
             methodContainer.innerHTML = "";
             inputKategori.value = "";
             modal.style.display = "flex";
-        }
+        };
 
-        function openEditModal(id, namaKategori) {
+        // Edit kategori
+        function openEditModal(element) {
             modalTitle.textContent = "Edit Kategori Berita";
-            formKategori.action = "/admin/kategori/" + id;
-            methodContainer.innerHTML = '<input type="hidden" name="_method" value="PUT">';
-            inputKategori.value = namaKategori;
+            formKategori.action = element.dataset.url;
+            methodContainer.innerHTML =
+                '<input type="hidden" name="_method" value="PUT">';
+
+            inputKategori.value = element.dataset.nama;
             modal.style.display = "flex";
         }
 
+        // Tutup modal
         btnClose.onclick = function () {
             modal.style.display = "none";
-        }
+        };
 
         window.onclick = function (event) {
-            if (event.target == modal) {
+            if (event.target === modal) {
                 modal.style.display = "none";
             }
-        }
+        };
     </script>
+
 </body>
 
 </html>
