@@ -274,20 +274,21 @@
 
         <div class="table-controls-top">
             <div class="time-range-group">
-                <select class="control-select">
-                    <option>Bulanan</option>
-                    <option>Tri-wulan (Q1)</option>
-                    <option>Tri-wulan (Q2)</option>
-                    <option>Tri-wulan (Q3)</option>
-                    <option>Tri-wulan (Q4)</option>
+                <select class="control-select" id="filterRentangRekap">
+                    <option value="">Semua Waktu</option>
+                    <option value="bulanan">Bulan Ini</option>
+                    <option value="q1">Tri-wulan (Q1)</option>
+                    <option value="q2">Tri-wulan (Q2)</option>
+                    <option value="q3">Tri-wulan (Q3)</option>
+                    <option value="q4">Tri-wulan (Q4)</option>
                 </select>
-                <input type="date" class="control-input" title="Tanggal">
             </div>
             <div>
-                <select class="control-select">
+                <select class="control-select" id="filterKategori">
                     <option value="">Filter Kategori</option>
-                    <option value="Riset Dosen">Riset Dosen</option>
-                    <option value="Event Kampus">Event Kampus</option>
+                    @foreach($rekapData->pluck('kategori.nama_kategori')->filter()->unique() as $kat)
+                        <option value="{{ $kat }}">{{ $kat }}</option>
+                    @endforeach
                 </select>
             </div>
         </div>
@@ -304,23 +305,23 @@
                     <th>Aksi</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr>
-                    <td>S1 Teknik Informatika</td>
-                    <td>dd/mm/yyyy</td>
-                    <td>XXXXXXXXXXXXXXXXXX</td>
-                    <td>Riset Dosen</td>
-                    <td>Publish</td>
-                    <td><a href="#" class="action-link">Link</a></td>
-                </tr>
-                <tr>
-                    <td>S1 Sistem Informasi</td>
-                    <td>dd/mm/yyyy</td>
-                    <td>XXXXXXXXXXXXXXXXXX</td>
-                    <td>Event Kampus</td>
-                    <td>Rejected</td>
-                    <td>-</td>
-                </tr>
+            <tbody id="rekapTableBody">
+                @forelse($rekapData as $item)
+                    <tr data-kategori="{{ $item->kategori->nama_kategori ?? '' }}" data-status="{{ $item->status }}" data-tanggal="{{ $item->created_at ? $item->created_at->format('Y-m-d') : '' }}">
+                        <td>{{ $item->user->prodiUnit->nama_prodi_unit ?? '-' }}</td>
+                        <td>{{ $item->created_at ? $item->created_at->format('d/m/Y') : '-' }}</td>
+                        <td>{{ $item->judul_berita }}</td>
+                        <td>{{ $item->kategori->nama_kategori ?? '-' }}</td>
+                        <td>{{ $item->status }}</td>
+                        <td>
+                            <a href="{{ route('admin.pengajuan.show', $item->id) }}" class="action-link">Detail</a>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #888; padding: 20px;">Belum ada data pengajuan berita.</td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
 
@@ -344,16 +345,29 @@
 @endsection
 
 @push('scripts')
+    @php
+        $kategoriCounts = $rekapData->groupBy(fn($item) => $item->kategori->nama_kategori ?? 'Tanpa Kategori')->map->count();
+        $pieLabels = $kategoriCounts->keys()->values();
+        $pieValues = $kategoriCounts->values();
+
+        $publishCount = $rekapData->filter(fn($item) => strtolower($item->status) === 'publish')->count();
+        $rejectedCount = $rekapData->filter(fn($item) => strtolower($item->status) === 'rejected')->count();
+    @endphp
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        const pieLabels = @json($pieLabels);
+        const pieValues = @json($pieValues);
+        const publishCount = @json($publishCount);
+        const rejectedCount = @json($rejectedCount);
+
         const pieCtx = document.getElementById('kategoriPieChart').getContext('2d');
-        new Chart(pieCtx, {
+        const pieChart = new Chart(pieCtx, {
             type: 'pie',
             data: {
-                labels: ['Riset Dosen (Informatika)', 'Prestasi Mahasiswa', 'Event Kampus', 'Pengabdian Masyarakat'],
+                labels: pieLabels.length ? pieLabels : ['Belum ada data'],
                 datasets: [{
-                    data: [35, 25, 20, 20],
-                    backgroundColor: ['#ff0055', '#2ed573', '#1e90ff', '#feca57'],
+                    data: pieValues.length ? pieValues : [1],
+                    backgroundColor: pieValues.length ? ['#ff0055', '#2ed573', '#1e90ff', '#feca57', '#a55eea', '#ff7f50'] : ['#e0e0e0'],
                     borderWidth: 1
                 }]
             },
@@ -369,14 +383,14 @@
         });
 
         const barCtx = document.getElementById('statusBarChart').getContext('2d');
-        new Chart(barCtx, {
+        const barChart = new Chart(barCtx, {
             type: 'bar',
             data: {
                 labels: ['Publish', 'Rejected'],
                 datasets: [{
                     label: 'Jumlah Berita',
-                    data: [65, 8],
-                    backgroundColor: ['#ff4d4f', '#ff4d4f'],
+                    data: [publishCount, rejectedCount],
+                    backgroundColor: ['#2ed573', '#ff4d4f'],
                     borderRadius: 4
                 }]
             },
@@ -389,6 +403,7 @@
                 scales: {
                     x: {
                         beginAtZero: true,
+                        ticks: { stepSize: 1 },
                         grid: { display: false }
                     },
                     y: {
@@ -397,5 +412,73 @@
                 }
             }
         });
+
+        // Filter Kategori & Rentang Waktu pada tabel + update grafik
+        const filterKategori = document.getElementById('filterKategori');
+        const filterRentangRekap = document.getElementById('filterRentangRekap');
+
+        function updateChartsFromVisibleRows() {
+            const katCounts = {};
+            let pubCount = 0;
+            let rejCount = 0;
+
+            document.querySelectorAll('#rekapTableBody tr[data-kategori]').forEach(row => {
+                if (row.style.display === 'none') return;
+                const kat = row.getAttribute('data-kategori') || 'Tanpa Kategori';
+                const status = (row.getAttribute('data-status') || '').toLowerCase();
+
+                katCounts[kat] = (katCounts[kat] || 0) + 1;
+                if (status === 'publish') pubCount++;
+                if (status === 'rejected') rejCount++;
+            });
+
+            const newLabels = Object.keys(katCounts);
+            const newValues = Object.values(katCounts);
+            const palette = ['#ff0055', '#2ed573', '#1e90ff', '#feca57', '#a55eea', '#ff7f50'];
+
+            pieChart.data.labels = newLabels.length ? newLabels : ['Belum ada data'];
+            pieChart.data.datasets[0].data = newValues.length ? newValues : [1];
+            pieChart.data.datasets[0].backgroundColor = newValues.length
+                ? newLabels.map((_, i) => palette[i % palette.length])
+                : ['#e0e0e0'];
+            pieChart.update();
+
+            barChart.data.datasets[0].data = [pubCount, rejCount];
+            barChart.update();
+        }
+
+        function filterRekapTable() {
+            const selectedKat = filterKategori ? filterKategori.value : '';
+            const selectedRentang = filterRentangRekap ? filterRentangRekap.value : '';
+            const currentMonth = String(new Date().getMonth() + 1).padStart(2, '0');
+
+            document.querySelectorAll('#rekapTableBody tr[data-kategori]').forEach(row => {
+                const rowKat = row.getAttribute('data-kategori') || '';
+                const rowTanggal = row.getAttribute('data-tanggal') || '';
+                const rowMonth = rowTanggal.split('-')[1] || '';
+
+                const matchKat = !selectedKat || rowKat === selectedKat;
+                let matchRentang = true;
+
+                if (selectedRentang === 'bulanan') {
+                    matchRentang = rowMonth === currentMonth;
+                } else if (selectedRentang === 'q1') {
+                    matchRentang = ['01', '02', '03'].includes(rowMonth);
+                } else if (selectedRentang === 'q2') {
+                    matchRentang = ['04', '05', '06'].includes(rowMonth);
+                } else if (selectedRentang === 'q3') {
+                    matchRentang = ['07', '08', '09'].includes(rowMonth);
+                } else if (selectedRentang === 'q4') {
+                    matchRentang = ['10', '11', '12'].includes(rowMonth);
+                }
+
+                row.style.display = (matchKat && matchRentang) ? '' : 'none';
+            });
+
+            updateChartsFromVisibleRows();
+        }
+
+        if (filterKategori) filterKategori.addEventListener('change', filterRekapTable);
+        if (filterRentangRekap) filterRentangRekap.addEventListener('change', filterRekapTable);
     </script>
 @endpush

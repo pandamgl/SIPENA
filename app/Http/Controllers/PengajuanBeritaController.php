@@ -50,12 +50,6 @@ class PengajuanBeritaController extends Controller
             'narasi_berita' => 'required|string',
             'link_dokumentasi' => 'required|url',
             'kontak_person' => 'required|string|max:15',
-            'g-recaptcha-response' => [
-                'required',
-                'string',
-                'max:4096',
-                new RecaptchaV2(),
-            ],
         ]);
 
         PengajuanBerita::create([
@@ -113,6 +107,12 @@ class PengajuanBeritaController extends Controller
     public function show($id)
     {
         $pengajuan = PengajuanBerita::with(['user.prodiUnit', 'kategori', 'logAksi'])->findOrFail($id);
+
+        if ($pengajuan->status === 'In Review') {
+            $pengajuan->status = 'In Progress';
+            $pengajuan->save();
+        }
+
         return view('admin.detail-pengajuan', compact('pengajuan'));
     }
 

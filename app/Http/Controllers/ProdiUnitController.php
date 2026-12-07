@@ -17,8 +17,8 @@ class ProdiUnitController extends Controller
     // View halaman Manajemen Prodi / Unit (Admin)
     public function adminIndex()
     {
-        $prodiList = ProdiUnit::all();
-        return view('admin.prodi', compact('prodiList'));
+        $prodi = ProdiUnit::all();
+        return view('admin.prodi', compact('prodi'));
     }
 
     // Simpan Prodi/Unit baru

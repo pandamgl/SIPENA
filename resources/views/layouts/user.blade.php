@@ -419,12 +419,11 @@
                 </div>
             </div>
 
-            <div class="user-dropdown">
+            <div class="user-dropdown" style="position: relative;">
                 <form action="{{ route('logout') }}" method="POST" style="margin: 0; display: flex; align-items: center;">
                     @csrf
-                    <button type="submit" class="logout-btn" title="Logout">
-                        <i class="fa-regular fa-circle-user"></i>
-                        <i class="fa-solid fa-right-from-bracket" style="font-size: 14px; color: #e51b24;"></i>
+                    <button type="submit" class="logout-btn" title="Keluar dari sistem" style="color: #e51b24; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 6px 12px;">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
                     </button>
                 </form>
             </div>

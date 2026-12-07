@@ -390,13 +390,21 @@
 
         <div class="table-controls-top">
             <div class="time-range-group">
-                <select class="control-select">
-                    <option>Bulan</option>
-                    <option>Januari</option>
-                    <option>Februari</option>
-                    <option>Maret</option>
+                <select class="control-select" id="filterBulanAdmin">
+                    <option value="">Semua Bulan</option>
+                    <option value="01">Januari</option>
+                    <option value="02">Februari</option>
+                    <option value="03">Maret</option>
+                    <option value="04">April</option>
+                    <option value="05">Mei</option>
+                    <option value="06">Juni</option>
+                    <option value="07">Juli</option>
+                    <option value="08">Agustus</option>
+                    <option value="09">September</option>
+                    <option value="10">Oktober</option>
+                    <option value="11">November</option>
+                    <option value="12">Desember</option>
                 </select>
-                <input type="date" class="control-input" title="Tanggal Mulai">
             </div>
 
             <div class="right-controls">
@@ -436,7 +444,7 @@
             </thead>
             <tbody id="tablePengajuanBody">
                 @forelse($pengajuanList as $item)
-                    <tr class="table-row-item" data-kategori="{{ $item->kategori->nama_kategori ?? '' }}" data-status="{{ $item->status }}">
+                    <tr class="table-row-item" data-kategori="{{ $item->kategori->nama_kategori ?? '' }}" data-status="{{ $item->status }}" data-tanggal="{{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('Y-m-d') }}">
                         <td>{{ $item->user->prodiUnit->nama_prodi_unit ?? '-' }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('d/m/Y') }}</td>
                         <td>
@@ -587,23 +595,28 @@
             updateAksiCell(select);
         });
 
-        // Filter tabel admin berdasarkan kategori dan status
+        // Filter tabel admin berdasarkan kategori, status, dan bulan
         const filterKategoriAdmin = document.getElementById('filterKategoriAdmin');
         const filterStatusAdmin = document.getElementById('filterStatusAdmin');
+        const filterBulanAdmin = document.getElementById('filterBulanAdmin');
         const tableRowsAdmin = document.querySelectorAll('.table-row-item');
 
         function filterAdminTable() {
             const selectedKat = (filterKategoriAdmin ? filterKategoriAdmin.value : '').toLowerCase();
             const selectedStatus = (filterStatusAdmin ? filterStatusAdmin.value : '').toLowerCase();
+            const selectedBulan = filterBulanAdmin ? filterBulanAdmin.value : '';
 
             tableRowsAdmin.forEach(row => {
                 const rowKat = (row.getAttribute('data-kategori') || '').toLowerCase();
                 const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();
+                const rowTanggal = row.getAttribute('data-tanggal') || '';
+                const rowBulan = rowTanggal.split('-')[1] || '';
 
                 const matchKat = !selectedKat || rowKat.includes(selectedKat);
                 const matchStatus = !selectedStatus || rowStatus === selectedStatus;
+                const matchBulan = !selectedBulan || rowBulan === selectedBulan;
 
-                if (matchKat && matchStatus) {
+                if (matchKat && matchStatus && matchBulan) {
                     row.style.display = '';
                 } else {
                     row.style.display = 'none';
@@ -613,5 +626,6 @@
 
         if (filterKategoriAdmin) filterKategoriAdmin.addEventListener('change', filterAdminTable);
         if (filterStatusAdmin) filterStatusAdmin.addEventListener('change', filterAdminTable);
+        if (filterBulanAdmin) filterBulanAdmin.addEventListener('change', filterAdminTable);
     </script>
 @endpush

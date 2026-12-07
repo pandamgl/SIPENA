@@ -224,9 +224,9 @@
                 <div class="form-group">
                     <label class="form-label">Password</label>
                     <div class="input-wrapper">
-                        <input type="password" name="password" class="form-input" placeholder="Password" required>
-                        <!-- Ikon Gembok -->
-                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" name="password" id="loginPassword" class="form-input" placeholder="Password" required>
+                        <!-- Ikon Mata -->
+                        <i class="fa-solid fa-eye input-icon" id="toggleLoginPassword" style="cursor: pointer;" title="Lihat Password"></i>
                     </div>
                 </div>
 
@@ -251,6 +251,40 @@
             </form>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggleLoginPassword = document.getElementById('toggleLoginPassword');
+            const loginPassword = document.getElementById('loginPassword');
+            if (toggleLoginPassword && loginPassword) {
+                toggleLoginPassword.addEventListener('click', function () {
+                    const isPassword = loginPassword.getAttribute('type') === 'password';
+                    loginPassword.setAttribute('type', isPassword ? 'text' : 'password');
+                    this.classList.toggle('fa-eye', !isPassword);
+                    this.classList.toggle('fa-eye-slash', isPassword);
+                });
+            }
+
+            const usernameInput = document.querySelector('input[name="username"]');
+            const rememberCheckbox = document.getElementById('remember');
+            const loginForm = document.querySelector('form');
+
+            const savedUsername = localStorage.getItem('sipena_remember_username');
+            if (savedUsername && usernameInput && !usernameInput.value) {
+                usernameInput.value = savedUsername;
+                if (rememberCheckbox) rememberCheckbox.checked = true;
+            }
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', function () {
+                    if (rememberCheckbox && rememberCheckbox.checked && usernameInput) {
+                        localStorage.setItem('sipena_remember_username', usernameInput.value);
+                    } else {
+                        localStorage.removeItem('sipena_remember_username');
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

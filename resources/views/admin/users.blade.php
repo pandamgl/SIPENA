@@ -438,11 +438,21 @@
                         <tr class="searchable-row">
                             <td>{{ $user->nama_lengkap }}</td>
                             <td>{{ $user->nim_nik }}</td>
-                            <td><a href="mailto:{{ $user->email }}" class="email-link">{{ $user->email }}</a></td>
                             <td>
-                                <!-- Fitur Lihat/Sembunyikan Password -->
-                                <span id="pass-{{ $user->id }}" data-password="{{ $user->plain_password ?? $user->password }}">••••••••</span>
-                                <i class="fa-solid fa-eye toggle-password" data-id="{{ $user->id }}" style="cursor: pointer; margin-left: 8px; color: #666;" title="Lihat Password"></i>
+                                @if($user->email)
+                                    <a href="mailto:{{ $user->email }}" class="email-link">{{ $user->email }}</a>
+                                @else
+                                    <span style="color: #888;">-</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($user->plain_password)
+                                    <!-- Fitur Lihat/Sembunyikan Password -->
+                                    <span id="pass-{{ $user->id }}" data-password="{{ $user->plain_password }}">••••••••</span>
+                                    <i class="fa-solid fa-eye toggle-password" data-id="{{ $user->id }}" style="cursor: pointer; margin-left: 8px; color: #666;" title="Lihat Password"></i>
+                                @else
+                                    <span style="color: #888; font-style: italic;">Terenkripsi</span>
+                                @endif
                             </td>
                             <td>{{ $user->prodiUnit->nama_prodi_unit ?? '-' }}</td>
                             <td>

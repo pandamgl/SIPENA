@@ -186,30 +186,6 @@
             <div class="banner-image"></div>
         </div>
 
-        <!-- Banner Notifikasi Terakhir Jika Ada Perubahan Status -->
-        @if(isset($latestNotification) && $latestNotification)
-            <div class="notif-alert-banner">
-                <div class="notif-alert-content">
-                    <div class="notif-alert-icon">
-                        <i class="fa-solid fa-bell"></i>
-                    </div>
-                    <div class="notif-alert-text">
-                        <strong>Notifikasi Terbaru:</strong> Status pengajuan berita <em>"{{ $latestNotification->pengajuan->judul_berita ?? 'Pengajuan' }}"</em> 
-                        telah diubah menjadi 
-                        <span class="badge-status @if($latestNotification->status_baru == 'Publish') badge-publish @elseif($latestNotification->status_baru == 'Rejected') badge-rejected @elseif($latestNotification->status_baru == 'In Progress') badge-progress @else badge-review @endif">
-                            {{ $latestNotification->status_baru }}
-                        </span> 
-                        oleh admin.
-                        @if($latestNotification->status_baru == 'Rejected' && $latestNotification->catatan)
-                            <br><span style="color: #c0392b;"><strong>Alasan Penolakan:</strong> {{ $latestNotification->catatan }}</span>
-                        @endif
-                        <br><small style="color: #888;">{{ \Carbon\Carbon::parse($latestNotification->created_at)->diffForHumans() }}</small>
-                    </div>
-                </div>
-                <a href="{{ route('user.monitoring') }}" class="btn-check-monitoring">Lihat Monitoring &rarr;</a>
-            </div>
-        @endif
-
         <!-- Kartu Statistik & Dokumen -->
         <div class="stats-grid">
             <!-- Kartu 1: Antrean Pengajuan (Berubah menjadi 0 jika sudah direview admin) -->

@@ -229,11 +229,11 @@
         </div>
 
         <!-- Tabel Data -->
-<<<<<<< HEAD
-        <table class="data-table">
-=======
         <table class="data-table" id="monitoringTable">
+            <thead>
+                <tr>
                     <th>Tanggal</th>
+                    <th>Judul Berita</th>
                     <th>Kategori Berita</th>
                     <th>Status</th>
                     <th>Aksi</th>
@@ -241,11 +241,7 @@
             </thead>
             <tbody>
                 @forelse($pengajuan as $item)
-<<<<<<< HEAD
-                    <tr>
-=======
                     <tr class="table-row-item" data-kategori="{{ $item->kategori->nama_kategori ?? '' }}" data-status="{{ $item->status }}">
->>>>>>> f2fdcd59f9033ff6ce48fabe332a3e780814c4b0
                         <td>{{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('d/m/Y') }}</td>
                         <td>{{ $item->judul_berita }}</td>
                         <td>{{ $item->kategori->nama_kategori ?? '-' }}</td>
@@ -261,10 +257,6 @@
                             @endif
                         </td>
                         <td>
-<<<<<<< HEAD
-                            @if($item->link_publikasi)
-                                <a href="{{ $item->link_publikasi }}" target="_blank" style="color: #0066cc;">Link</a>
-=======
                             @if($item->status == 'Rejected')
                                 @php
                                     $alasan = $item->alasan_reject ?? ($item->logAksi->where('status_baru', 'Rejected')->last()->catatan ?? 'Tidak ada catatan penolakan dari admin.');
@@ -280,7 +272,6 @@
                                 <a href="{{ $item->link_publikasi }}" target="_blank" style="color: #0066cc; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Link
                                 </a>
->>>>>>> f2fdcd59f9033ff6ce48fabe332a3e780814c4b0
                             @else
                                 -
                             @endif
@@ -296,15 +287,6 @@
 
         <!-- Pagination -->
         <div class="pagination">
-<<<<<<< HEAD
-            <button class="page-btn">Previous</button>
-            <button class="page-btn active">1</button>
-            <button class="page-btn">Next</button>
-        </div>
-
-    </div>
-@endsection
-=======
             {{ $pengajuan->links() }}
         </div>
 
@@ -386,4 +368,3 @@
         if (filterStatus) filterStatus.addEventListener('change', filterTable);
     </script>
 @endpush
->>>>>>> f2fdcd59f9033ff6ce48fabe332a3e780814c4b0

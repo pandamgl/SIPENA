@@ -456,7 +456,6 @@
                                         <button type="submit" title="Hapus"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
 
-                                    <i class="fa-solid fa-lock" title="Kunci Kategori"></i>
                                 </div>
                             </td>
                         </tr>

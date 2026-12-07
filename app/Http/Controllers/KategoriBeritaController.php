@@ -17,8 +17,8 @@ class KategoriBeritaController extends Controller
     // View halaman Manajemen Kategori (Admin)
     public function adminIndex()
     {
-        $kategoriList = KategoriBerita::all();
-        return view('admin.kategori', compact('kategoriList'));
+        $kategori = KategoriBerita::all();
+        return view('admin.kategori', compact('kategori'));
     }
 
     // Simpan Kategori baru
