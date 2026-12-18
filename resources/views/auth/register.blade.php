@@ -202,10 +202,7 @@
                                     </option>
                                 @endforeach
                             @else
-                                <option value="1" {{ old('prodi_unit_id') == 1 ? 'selected' : '' }}>S1 Teknik Informatika</option>
-                                <option value="6" {{ old('prodi_unit_id') == 6 ? 'selected' : '' }}>S1 Rekayasa Perangkat Lunak</option>
-                                <option value="4" {{ old('prodi_unit_id') == 4 ? 'selected' : '' }}>S1 Data Sains</option>
-                                <option value="3" {{ old('prodi_unit_id') == 3 ? 'selected' : '' }}>Humas / Internal</option>
+                                <option value="" disabled>Data prodi/unit belum tersedia</option>
                             @endif
                         </select>
                         <i class="fa-solid fa-chevron-down input-icon" style="pointer-events: none;"></i>
@@ -239,6 +236,7 @@
                         <i class="fa-solid fa-eye input-icon" onclick="togglePassword('password', this)"
                             title="Tampilkan password"></i>
                     </div>
+                    <small style="color: #666; font-size: 11px; display: block; margin-top: 4px;">*Minimal 8 karakter, kombinasi huruf besar, huruf kecil, angka, dan simbol.</small>
                 </div>
 
                 <div class="form-group">

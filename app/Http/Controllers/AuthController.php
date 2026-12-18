@@ -49,7 +49,7 @@ class AuthController extends Controller
                 $request->session()->regenerate();
 
                 // Dashboard sesuai role user
-                if (Auth::user()->role === 'admin') {
+                if (in_array(Auth::user()->role, ['admin', 'super_admin'])) {
                     return redirect()->intended(route('admin.dashboard'));
                 }
 
@@ -68,7 +68,7 @@ class AuthController extends Controller
                 Auth::login($user, $remember);
                 $request->session()->regenerate();
 
-                if ($user->role === 'admin') {
+                if (in_array($user->role, ['admin', 'super_admin'])) {
                     return redirect()->intended(route('admin.dashboard'));
                 }
 
@@ -88,7 +88,7 @@ class AuthController extends Controller
     // Menampilkan Form Register
     public function showRegister()
     {
-        $prodiList = ProdiUnit::all();
+        $prodiList = ProdiUnit::where('nama_prodi_unit', 'not like', '%humas%')->get();
         return view('auth.register', compact('prodiList'));
     }
 
@@ -111,7 +111,13 @@ class AuthController extends Controller
                 'unique:users,email',
                 'regex:/^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9-]+\.)*telkomuniversity\.ac\.id$/i'
             ],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
+                'confirmed',
+            ],
             'g-recaptcha-response' => [
                 'required',
                 'string',
@@ -120,6 +126,8 @@ class AuthController extends Controller
             ],
         ], [
             'email.regex' => 'Email harus menggunakan domain resmi Telkom University (@...telkomuniversity.ac.id).',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.regex' => 'Password harus kombinasi huruf besar, huruf kecil, angka, dan simbol.',
             'g-recaptcha-response.required' =>
                 'Silakan centang verifikasi reCAPTCHA.',
         ]);
@@ -136,6 +144,49 @@ class AuthController extends Controller
         ]);
 
         return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan login.');
+    }
+
+    // Tampilkan Halaman Lupa Password
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    // Proses Reset Password
+    public function resetPassword(Request $request)
+    {
+        $request->merge(['email' => strtolower(trim($request->email))]);
+
+        $request->validate([
+            'username' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
+                'confirmed',
+            ],
+        ], [
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.regex' => 'Password harus kombinasi huruf besar, huruf kecil, angka, dan simbol.',
+        ]);
+
+        $user = User::where('username', $request->username)
+            ->where('email', $request->email)
+            ->first();
+
+        if (!$user) {
+            return back()->withErrors([
+                'username' => 'Username dan email tidak cocok atau tidak ditemukan.',
+            ])->withInput($request->only('username', 'email'));
+        }
+
+        $user->password = Hash::make($request->password);
+        $user->plain_password = $request->password;
+        $user->save();
+
+        return redirect()->route('login')->with('success', 'Password berhasil direset! Silakan login dengan password baru.');
     }
 
     // Logout

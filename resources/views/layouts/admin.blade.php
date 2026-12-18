@@ -177,12 +177,14 @@
                     <i class="fa-solid fa-chart-pie"></i> Rekapitulasi
                 </a>
             </li>
+            @if(Auth::check() && Auth::user()->role === 'super_admin')
             <li>
                 <a href="{{ route('admin.users.index') }}"
                     class="menu-item {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.kategori.*') || request()->routeIs('admin.prodi.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-users-gear"></i> Manajemen
                 </a>
             </li>
+            @endif
         </ul>
     </aside>
 

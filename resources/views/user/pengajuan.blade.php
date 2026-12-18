@@ -152,7 +152,7 @@
                 <div>
                     <label class="form-label">3. Prodi/Unit</label>
                     <input type="text" class="form-control"
-                        value="{{ Auth::user()->prodiUnit->nama_prodi_unit ?? 'S1 Teknik Informatika' }}" readonly>
+                        value="{{ Auth::user()->prodiUnit->nama_prodi_unit ?? 'S1 Informatika' }}" readonly>
                 </div>
             </div>
 

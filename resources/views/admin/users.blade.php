@@ -511,6 +511,7 @@
                 <div class="form-group">
                     <label>Password</label>
                     <input type="password" name="password" class="form-control" required>
+                    <small style="color: #666; font-size: 11px; display: block; margin-top: 4px;">*Minimal 8 karakter, kombinasi huruf besar, huruf kecil, angka, dan simbol.</small>
                 </div>
                 <div class="form-group">
                     <label>Program Studi / Unit</label>

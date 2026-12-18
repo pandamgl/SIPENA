@@ -35,11 +35,21 @@ class UserController extends Controller
                 'unique:users,email',
                 'regex:/^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9-]+\.)*telkomuniversity\.ac\.id$/i',
             ],
-            'password' => 'required|string|min:6',
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
+            ],
             'prodi_unit_id' => 'required|exists:prodi_unit,id',
         ], [
             'email.regex' => 'Email harus menggunakan domain resmi Telkom University (@...telkomuniversity.ac.id).',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.regex' => 'Password harus kombinasi huruf besar, huruf kecil, angka, dan simbol.',
         ]);
+
+        $prodi = ProdiUnit::findOrFail($request->prodi_unit_id);
+        $assignedRole = stripos($prodi->nama_prodi_unit, 'humas') !== false ? 'admin' : 'pengaju';
 
         User::create([
             'nama_lengkap' => $request->nama_lengkap,
@@ -49,7 +59,7 @@ class UserController extends Controller
             'password' => Hash::make($request->password),
             'plain_password' => $request->password,
             'prodi_unit_id' => $request->prodi_unit_id,
-            'role' => $request->role ?? 'pengaju',
+            'role' => $assignedRole,
         ]);
 
         return back()->with('success', 'Pengguna baru berhasil ditambahkan!');

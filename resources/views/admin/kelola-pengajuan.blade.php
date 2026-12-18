@@ -499,8 +499,11 @@
                     <label>Prodi/Unit Asal</label>
                     <select class="modal-input" required>
                         <option value="">Pilih Unit</option>
-                        <option>Humas / Internal</option>
-                        <option>S1 Teknik Informatika</option>
+                        @isset($prodiList)
+                            @foreach($prodiList as $p)
+                                <option value="{{ $p->id }}">{{ $p->nama_prodi_unit }}</option>
+                            @endforeach
+                        @endisset
                     </select>
                 </div>
                 <div class="form-group">
@@ -511,8 +514,12 @@
                     <label>Kategori Berita</label>
                     <select class="modal-input" required>
                         <option value="">Pilih Kategori</option>
-                        <option>Info Kampus</option>
-                        <option>Prestasi</option>
+                        @isset($kategoriList)
+                            @foreach($kategoriList as $kat)
+                                <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
+                            @endforeach
+                        @endisset
+                    </select>
                     </select>
                 </div>
                 <div class="form-group">

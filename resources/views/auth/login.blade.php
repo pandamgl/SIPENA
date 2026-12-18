@@ -230,12 +230,15 @@
                     </div>
                 </div>
 
-                <div class="remember-me-group">
-                    <label class="switch">
-                        <input type="checkbox" name="remember" id="remember">
-                        <span class="slider"></span>
-                    </label>
-                    <span class="remember-label">Remember me</span>
+                <div class="remember-me-group" style="justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label class="switch">
+                            <input type="checkbox" name="remember" id="remember">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="remember-label">Remember me</span>
+                    </div>
+                    <a href="{{ route('password.request') }}" style="font-size: 13px; color: #e51b24; font-weight: 600; text-decoration: none;">Lupa Password?</a>
                 </div>
 
                 <x-recaptcha />
