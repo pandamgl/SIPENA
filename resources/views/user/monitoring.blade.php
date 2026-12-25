@@ -213,9 +213,11 @@
                 <label>Filter:</label>
                 <select class="filter-select" id="filterKategori">
                     <option value="">Semua Kategori</option>
-                    <option value="Riset Dosen">Riset Dosen</option>
-                    <option value="Prestasi Mahasiswa">Prestasi Mahasiswa</option>
-                    <option value="Event Kampus">Event Kampus</option>
+                    @isset($kategoriList)
+                        @foreach($kategoriList as $kat)
+                            <option value="{{ $kat->nama_kategori }}">{{ $kat->nama_kategori }}</option>
+                        @endforeach
+                    @endisset
                 </select>
 
                 <select class="filter-select" id="filterStatus">
@@ -353,7 +355,7 @@
                 const rowKat = (row.getAttribute('data-kategori') || '').toLowerCase();
                 const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();
 
-                const matchKat = !selectedKat || rowKat.includes(selectedKat);
+                const matchKat = !selectedKat || rowKat === selectedKat;
                 const matchStatus = !selectedStatus || rowStatus === selectedStatus;
 
                 if (matchKat && matchStatus) {

@@ -34,6 +34,28 @@
             border-radius: 6px;
         }
 
+        .profile-circle {
+            background-color: #ffffff !important;
+            border: 1px solid #ececec;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .profile-name {
+            font-weight: 700 !important;
+            letter-spacing: 1px;
+        }
+
         /* Notifikasi Dropdown Overlay */
         .notif-wrapper {
             position: relative;
@@ -154,8 +176,10 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="profile-section">
-            <div class="profile-circle"></div>
-            <div class="profile-name">{{ Auth::user()->nama_lengkap ?? 'Admin Humas' }}</div>
+            <div class="profile-circle">
+                <img src="{{ asset('images/logo-narasi.png') }}" alt="Logo NARASI">
+            </div>
+            <div class="profile-name">NARASI</div>
         </div>
 
         <ul class="menu-list">

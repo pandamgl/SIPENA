@@ -8,13 +8,14 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Poppins', sans-serif;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, rgba(229, 27, 36, 0.85), rgba(180, 15, 25, 0.9)),
-                        url('{{ asset("images/bg-telkom.jpg") }}') center/cover no-repeat;
+            background-image: linear-gradient(rgba(168, 11, 16, 0.6), rgb(168, 11, 16)), url(https://smb.telkomuniversity.ac.id/wp-content/uploads/2025/12/Banner-Telkom-University-Kampus-Purwokerto_updated.jpg);
+            background-size: cover;
+            background-position: center;
             padding: 20px;
         }
         .card {

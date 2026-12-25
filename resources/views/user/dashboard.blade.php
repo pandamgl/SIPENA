@@ -33,14 +33,25 @@
             flex: 1;
             padding: 40px;
             display: flex;
-            align-items: center;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
         }
 
         .banner-text h1 {
             color: white;
-            font-size: 36px;
-            font-weight: bold;
+            font-size: 38px;
+            font-weight: 800;
             letter-spacing: 1px;
+            line-height: 1.15;
+            margin-bottom: 6px;
+        }
+
+        .banner-text p {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
         }
 
         .banner-image {
@@ -181,7 +192,8 @@
         <!-- Banner Merah Logo & Gedung -->
         <div class="banner-card">
             <div class="banner-text">
-                <h1>SIPENA</h1>
+                <h1>WELCOME</h1>
+                <p>{{ strtoupper(Auth::user()->nama_lengkap ?? 'PENGAJU BERITA') }}</p>
             </div>
             <div class="banner-image"></div>
         </div>

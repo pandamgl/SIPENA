@@ -263,7 +263,7 @@
     <!-- Header Halaman & Tombol Unduh Laporan -->
     <div class="page-header">
         <h1>Rekapitulasi</h1>
-        <a href="#" class="btn-download-excel">
+        <a href="{{ route('admin.rekapitulasi.export') }}" id="btnUnduhLaporan" class="btn-download-excel" title="Unduh Laporan (Excel / Spreadsheet)">
             <i class="fa-solid fa-file-excel"></i> Unduh Laporan
         </a>
     </div>
@@ -476,6 +476,16 @@
             });
 
             updateChartsFromVisibleRows();
+
+            const btnUnduh = document.getElementById('btnUnduhLaporan');
+            if (btnUnduh) {
+                const baseUrl = "{{ route('admin.rekapitulasi.export') }}";
+                const params = new URLSearchParams();
+                if (selectedRentang) params.set('rentang', selectedRentang);
+                if (selectedKat) params.set('kategori', selectedKat);
+                const query = params.toString();
+                btnUnduh.href = query ? `${baseUrl}?${query}` : baseUrl;
+            }
         }
 
         if (filterKategori) filterKategori.addEventListener('change', filterRekapTable);

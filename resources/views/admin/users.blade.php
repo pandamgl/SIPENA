@@ -48,15 +48,29 @@
         .profile-circle {
             width: 120px;
             height: 120px;
-            background-color: #e0e0e0;
+            background-color: #ffffff;
+            border: 1px solid #ececec;
             border-radius: 50%;
             margin: 0 auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         .profile-name {
             font-size: 16px;
             color: #1a1a1a;
-            font-weight: 500;
+            font-weight: 700;
+            letter-spacing: 1px;
         }
 
         .menu-list {
@@ -354,8 +368,10 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="profile-section">
-            <div class="profile-circle"></div>
-            <div class="profile-name">{{ Auth::user()->nama_lengkap ?? 'Admin Humas' }}</div>
+            <div class="profile-circle">
+                <img src="{{ asset('images/logo-narasi.png') }}" alt="Logo NARASI">
+            </div>
+            <div class="profile-name">NARASI</div>
         </div>
 
         <ul class="menu-list">

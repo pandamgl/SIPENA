@@ -308,6 +308,8 @@
             z-index: 1000;
             justify-content: center;
             align-items: center;
+            padding: 20px;
+            overflow-y: auto;
         }
 
         .modal-content {
@@ -316,6 +318,8 @@
             border-radius: 12px;
             width: 600px;
             max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
             position: relative;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
@@ -384,8 +388,21 @@
         <h1>Kelola Pengajuan</h1>
     </div>
 
-    <!-- Area Tabel Putih -->
+    <!-- Area Konten Utama -->
     <div class="table-panel">
+        @if(session('success'))
+            <div style="background-color: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px;">
+                <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
+            </div>
+        @endif
+        @if($errors->any())
+            <div style="background-color: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px;">
+                @foreach($errors->all() as $error)
+                    <div><i class="fa-solid fa-circle-exclamation"></i> {{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
         <h3 class="panel-title">Rentang Waktu</h3>
 
         <div class="table-controls-top">
@@ -493,11 +510,11 @@
             <i class="fa-solid fa-xmark close-modal" id="closeModal"></i>
             <h2 class="modal-title">Tambah Berita Publikasi</h2>
 
-            <form action="#" method="POST">
+            <form action="{{ route('admin.pengajuan.store') }}" method="POST">
                 @csrf
                 <div class="form-group">
                     <label>Prodi/Unit Asal</label>
-                    <select class="modal-input" required>
+                    <select name="prodi_unit_id" class="modal-input" required>
                         <option value="">Pilih Unit</option>
                         @isset($prodiList)
                             @foreach($prodiList as $p)
@@ -508,11 +525,11 @@
                 </div>
                 <div class="form-group">
                     <label>Judul Berita</label>
-                    <input type="text" class="modal-input" placeholder="Masukkan judul" required>
+                    <input type="text" name="judul_berita" class="modal-input" placeholder="Masukkan judul" required>
                 </div>
                 <div class="form-group">
                     <label>Kategori Berita</label>
-                    <select class="modal-input" required>
+                    <select name="kategori_id" class="modal-input" required>
                         <option value="">Pilih Kategori</option>
                         @isset($kategoriList)
                             @foreach($kategoriList as $kat)
@@ -520,15 +537,26 @@
                             @endforeach
                         @endisset
                     </select>
-                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Kegiatan</label>
+                    <input type="date" name="tanggal_mulai" class="modal-input" value="{{ date('Y-m-d') }}">
                 </div>
                 <div class="form-group">
                     <label>Tautan Gambar / Dokumentasi (Link Drive)</label>
-                    <input type="url" class="modal-input" placeholder="https://drive.google.com/..." required>
+                    <input type="url" name="link_dokumentasi" class="modal-input" placeholder="https://drive.google.com/..." required>
+                </div>
+                <div class="form-group">
+                    <label>Link Publikasi (Opsional)</label>
+                    <input type="url" name="link_publikasi" class="modal-input" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Kontak Person (Opsional)</label>
+                    <input type="text" name="kontak_person" class="modal-input" placeholder="+628..." maxlength="15">
                 </div>
                 <div class="form-group">
                     <label>Isi/Narasi Singkat</label>
-                    <textarea class="modal-textarea" placeholder="Tuliskan berita..." required></textarea>
+                    <textarea name="narasi_berita" class="modal-textarea" placeholder="Tuliskan berita..." required></textarea>
                 </div>
                 <button type="submit" class="btn-submit-modal">Langsung Publish</button>
             </form>

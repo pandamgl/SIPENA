@@ -20,7 +20,7 @@
         /* Form Area */
         .form-container {
             padding: 0 40px 50px 40px;
-            max-width: 1000px;
+            width: 100%;
         }
 
         .section-title {

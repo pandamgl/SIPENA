@@ -33,9 +33,11 @@ Route::prefix('user')->name('user.')->group(function () {
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [PengajuanBeritaController::class, 'adminDashboard'])->name('dashboard');
     Route::get('/kelola-pengajuan', [PengajuanBeritaController::class, 'index'])->name('pengajuan.index');
+    Route::post('/kelola-pengajuan', [PengajuanBeritaController::class, 'adminStore'])->name('pengajuan.store');
     Route::get('/detail-pengajuan/{id}', [PengajuanBeritaController::class, 'show'])->name('pengajuan.show');
     Route::patch('/update-status/{id}', [PengajuanBeritaController::class, 'updateStatus'])->name('pengajuan.updateStatus');
     Route::get('/rekapitulasi', [PengajuanBeritaController::class, 'rekapitulasi'])->name('rekapitulasi');
+    Route::get('/rekapitulasi/export', [PengajuanBeritaController::class, 'exportRekapitulasi'])->name('rekapitulasi.export');
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
